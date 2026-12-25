@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -313,6 +312,115 @@ footer{
   font:10px "DM Mono";
 }
 
+/* LIVE STOCK INTELLIGENCE */
+.live-terminal {
+  margin: 35px 0 55px;
+  padding: 28px;
+  background: linear-gradient(135deg,#111a29,#172337);
+  border: 1px solid rgba(200,241,105,.24);
+  border-radius: 8px;
+}
+.live-terminal-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:24px;
+}
+.live-terminal-head h2 {
+  font:500 25px "Space Grotesk";
+}
+.live-status {
+  color:var(--lime);
+  font:10px "DM Mono";
+}
+.live-search {
+  display:flex;
+  gap:10px;
+  margin-bottom:25px;
+}
+.live-search input {
+  flex:1;
+  min-width:0;
+  padding:15px;
+  color:var(--text);
+  background:#090e18;
+  border:1px solid var(--line);
+  border-radius:4px;
+  outline:none;
+  font:13px "DM Mono";
+}
+.live-search input:focus {border-color:var(--lime)}
+.live-search button {
+  padding:0 23px;
+  border:0;
+  border-radius:4px;
+  background:var(--lime);
+  color:#101720;
+  font:600 11px "DM Mono";
+  cursor:pointer;
+}
+.live-search button:disabled {opacity:.55;cursor:wait}
+.live-result {display:none}
+.live-result.visible {display:block}
+.live-company {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:15px;
+  padding-bottom:22px;
+  border-bottom:1px solid var(--line);
+}
+.live-company h3 {font:500 23px "Space Grotesk"}
+.live-company small {
+  display:block;
+  color:var(--muted);
+  font:10px "DM Mono";
+  margin-top:7px;
+}
+.live-price {text-align:right}
+.live-price strong {
+  display:block;
+  font:600 30px "Space Grotesk";
+}
+.live-price span {font:11px "DM Mono"}
+.live-positive {color:var(--lime)}
+.live-negative {color:#ff8585}
+.live-metrics {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-top:22px;
+}
+.live-metric {
+  padding:15px;
+  background:rgba(255,255,255,.035);
+  border:1px solid var(--line);
+  border-radius:4px;
+}
+.live-metric small {
+  color:var(--muted);
+  font:9px "DM Mono";
+}
+.live-metric strong {
+  display:block;
+  margin-top:9px;
+  font:500 17px "Space Grotesk";
+  overflow-wrap:anywhere;
+}
+.live-message {
+  color:var(--muted);
+  font:11px "DM Mono";
+  line-height:1.8;
+  margin-top:18px;
+}
+.live-disclaimer {
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.7;
+  margin-top:20px;
+}
+
 @media(max-width:850px){
   .cards{grid-template-columns:repeat(2,1fr)}
   .dashboard-grid{grid-template-columns:1fr}
@@ -333,6 +441,15 @@ footer{
   .sectors{grid-template-columns:1fr}
   .economy{grid-template-columns:1fr}
   footer{flex-direction:column}
+  .live-terminal {padding:18px}
+  .live-terminal-head {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  .live-search button {padding:0 15px}
+  .live-metrics {grid-template-columns:repeat(2,1fr)}
+  .live-company {flex-direction:column}
+  .live-price {text-align:left}
 }
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{transition:none!important}
@@ -363,10 +480,86 @@ footer{
 </header>
 
 <div class="demo-notice">
-  <strong>DEMONSTRATION MODE</strong> — All numerical values and chart
-  series on this page are fictional illustrative data. They are not
-  live market quotations, actual index levels or current economic statistics.
+  <strong>DEMONSTRATION MODE</strong> — The historical chart, sector
+  examples and sample index cards on this page are fictional illustrative
+  data. They are not live market quotations, actual index levels or current
+  economic statistics. Use the Live Stock Intelligence panel for API quotes.
 </div>
+
+<!-- LIVE STOCK INTELLIGENCE -->
+<section class="live-terminal" id="live-intelligence">
+  <div class="live-terminal-head">
+    <div>
+      <div class="eyebrow">MONETRA / LIVE DATA</div>
+      <h2>Stock intelligence.</h2>
+    </div>
+    <div class="live-status" id="liveStatus">● API READY</div>
+  </div>
+
+  <form class="live-search" id="stockSearch">
+    <input
+      id="stockSymbol"
+      type="text"
+      value="AAPL"
+      placeholder="Enter symbol e.g. AAPL"
+      maxlength="20"
+      autocomplete="off"
+      aria-label="Stock symbol"
+      required
+    >
+    <button type="submit" id="searchButton">SEARCH ↗</button>
+  </form>
+
+  <div class="live-result" id="liveResult">
+    <div class="live-company">
+      <div>
+        <h3 id="companyName">Company name</h3>
+        <small id="companyExchange">Exchange · Currency</small>
+      </div>
+      <div class="live-price">
+        <strong id="stockPrice">—</strong>
+        <span id="stockChange">—</span>
+      </div>
+    </div>
+
+    <div class="live-metrics">
+      <div class="live-metric">
+        <small>OPEN</small>
+        <strong id="stockOpen">—</strong>
+      </div>
+      <div class="live-metric">
+        <small>DAY HIGH</small>
+        <strong id="stockHigh">—</strong>
+      </div>
+      <div class="live-metric">
+        <small>DAY LOW</small>
+        <strong id="stockLow">—</strong>
+      </div>
+      <div class="live-metric">
+        <small>PREVIOUS CLOSE</small>
+        <strong id="stockPrevious">—</strong>
+      </div>
+      <div class="live-metric">
+        <small>VOLUME</small>
+        <strong id="stockVolume">—</strong>
+      </div>
+      <div class="live-metric">
+        <small>SYMBOL</small>
+        <strong id="stockTicker">—</strong>
+      </div>
+    </div>
+  </div>
+
+  <div class="live-message" id="liveMessage" role="status" aria-live="polite">
+    Enter a supported stock symbol to retrieve its latest available quote.
+  </div>
+
+  <p class="live-disclaimer">
+    Market data is provided by Twelve Data and may be delayed or subject
+    to API plan limits. Quotes are for educational information only.
+    The historical dashboard and sector examples below remain illustrative.
+  </p>
+</section>
 
 <section id="dashboard">
   <div class="section-title">
@@ -416,10 +609,10 @@ footer{
           <small>HYPOTHETICAL INDEX SERIES</small>
         </div>
         <div class="periods">
-          <button class="period active" data-period="1M">1M</button>
-          <button class="period" data-period="3M">3M</button>
-          <button class="period" data-period="6M">6M</button>
-          <button class="period" data-period="1Y">1Y</button>
+          <button class="period active" data-period="1M" type="button">1M</button>
+          <button class="period" data-period="3M" type="button">3M</button>
+          <button class="period" data-period="6M" type="button">6M</button>
+          <button class="period" data-period="1Y" type="button">1Y</button>
         </div>
       </div>
       <div class="chart-wrap">
@@ -556,6 +749,114 @@ footer{
 </div>
 
 <script>
+/* MONETRA LIVE STOCK INTELLIGENCE */
+const stockForm = document.getElementById("stockSearch");
+const stockInput = document.getElementById("stockSymbol");
+const searchButton = document.getElementById("searchButton");
+const liveMessage = document.getElementById("liveMessage");
+const liveResult = document.getElementById("liveResult");
+
+function displayValue(value) {
+  if (value === undefined || value === null || value === "") return "—";
+  const number = Number(value);
+  return Number.isFinite(number)
+    ? number.toLocaleString("en-US", { maximumFractionDigits: 2 })
+    : "—";
+}
+
+stockForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const symbol = stockInput.value.trim().toUpperCase();
+
+  if (!/^[A-Z0-9.-]{1,20}$/.test(symbol)) {
+    liveMessage.textContent = "Please enter a valid stock symbol.";
+    return;
+  }
+
+  searchButton.disabled = true;
+  searchButton.textContent = "LOADING...";
+  liveResult.classList.remove("visible");
+  liveMessage.textContent = "Retrieving market information...";
+  document.getElementById("liveStatus").textContent = "● CONNECTING";
+
+  try {
+    const response = await fetch(
+      `/api/market?symbol=${encodeURIComponent(symbol)}`
+    );
+    const data = await response.json();
+
+    if (!response.ok || data.status === "error") {
+      throw new Error(
+        data.error || data.message || "Unable to retrieve quote."
+      );
+    }
+
+    const price = Number(data.close);
+    const change = Number(data.change);
+    const percent = Number(data.percent_change);
+
+    if (!Number.isFinite(price)) {
+      throw new Error("No valid price was returned for this symbol.");
+    }
+
+    document.getElementById("companyName").textContent =
+      data.name || symbol;
+
+    document.getElementById("companyExchange").textContent =
+      `${data.exchange || "Exchange unavailable"} · ${data.currency || ""}`;
+
+    document.getElementById("stockPrice").textContent =
+      `${data.currency || ""} ${displayValue(data.close)}`;
+
+    const changeElement = document.getElementById("stockChange");
+
+    if (Number.isFinite(change)) {
+      const sign = change > 0 ? "+" : "";
+      const percentText = Number.isFinite(percent)
+        ? ` (${sign}${percent.toFixed(2)}%)`
+        : "";
+      changeElement.textContent = `${sign}${displayValue(change)}${percentText}`;
+    } else {
+      changeElement.textContent = "Change unavailable";
+    }
+
+    changeElement.className =
+      Number.isFinite(change) && change < 0
+        ? "live-negative"
+        : "live-positive";
+
+    document.getElementById("stockOpen").textContent =
+      displayValue(data.open);
+    document.getElementById("stockHigh").textContent =
+      displayValue(data.high);
+    document.getElementById("stockLow").textContent =
+      displayValue(data.low);
+    document.getElementById("stockPrevious").textContent =
+      displayValue(data.previous_close);
+    document.getElementById("stockVolume").textContent =
+      displayValue(data.volume);
+    document.getElementById("stockTicker").textContent =
+      data.symbol || symbol;
+
+    liveResult.classList.add("visible");
+    liveMessage.textContent =
+      `Quote timestamp: ${data.datetime || "Not provided by data source"}.`;
+    document.getElementById("liveStatus").textContent = "● DATA RECEIVED";
+
+  } catch (error) {
+    liveMessage.textContent = error.message;
+    document.getElementById("liveStatus").textContent = "● REQUEST ERROR";
+  } finally {
+    searchButton.disabled = false;
+    searchButton.textContent = "SEARCH ↗";
+  }
+});
+
+/* Load one example quote when the page opens */
+stockForm.requestSubmit();
+
+/* EXISTING ILLUSTRATIVE CHART */
 const chartCanvas = document.getElementById("marketChart");
 
 const chartData = {
