@@ -891,6 +891,135 @@ footer{
 </div>
 
 <script>
+  
+/* MONETRA LIVE MARKET WATCHLIST */
+const watchlistSymbols = [
+  { symbol: "AAPL", company: "Apple" },
+  { symbol: "MSFT", company: "Microsoft" },
+  { symbol: "GOOGL", company: "Alphabet" },
+  { symbol: "TSLA", company: "Tesla" },
+  { symbol: "NVDA", company: "NVIDIA" }
+];
+
+const refreshWatchlistButton =
+  document.getElementById("refreshWatchlist");
+
+const watchlistBody =
+  document.getElementById("watchlistBody");
+
+const watchlistStatus =
+  document.getElementById("watchlistStatus");
+
+function watchNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+function watchPrice(value, currency) {
+  const number = watchNumber(value);
+
+  if (number === null) return "—";
+
+  return `${currency} ${number.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  })}`;
+}
+
+async function refreshWatchlist() {
+  refreshWatchlistButton.disabled = true;
+  refreshWatchlistButton.textContent = "LOADING...";
+
+  watchlistStatus.textContent =
+    "CONNECTING · Retrieving market quotes...";
+
+  let successful = 0;
+
+  try {
+    for (const stock of watchlistSymbols) {
+      const rows = [...watchlistBody.querySelectorAll("tr")];
+      const row = rows.find(item =>
+        item.querySelector(".watch-symbol")?.textContent === stock.symbol
+      );
+
+      if (!row) continue;
+
+      const cells = row.querySelectorAll("td");
+      cells[1].textContent = "Loading...";
+      cells[2].textContent = "—";
+      cells[3].textContent = "LOADING";
+
+      try {
+        const response = await fetch(
+          `/api/market?symbol=${encodeURIComponent(stock.symbol)}`,
+          { cache: "no-store" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || data.status === "error") {
+          throw new Error(data.error || data.message || "Quote unavailable");
+        }
+
+        const price = watchNumber(data.close);
+        const change = watchNumber(data.change);
+        const percent = watchNumber(data.percent_change);
+
+        if (price === null) {
+          throw new Error("Price unavailable");
+        }
+
+        const currency = data.currency || "USD";
+
+        cells[1].textContent = watchPrice(price, currency);
+        cells[1].className = "watch-price";
+
+        if (change !== null) {
+          const sign = change > 0 ? "+" : "";
+          const percentText = percent !== null
+            ? ` (${sign}${percent.toFixed(2)}%)`
+            : "";
+
+          cells[2].textContent =
+            `${sign}${change.toFixed(2)}${percentText}`;
+
+          cells[2].className =
+            "watch-change " +
+            (change > 0 ? "up" : change < 0 ? "down" : "flat");
+        } else {
+          cells[2].textContent = "—";
+          cells[2].className = "watch-change flat";
+        }
+
+        cells[3].textContent = "UPDATED";
+        cells[3].className = "watch-state";
+
+        successful++;
+
+      } catch (error) {
+        cells[1].textContent = "—";
+        cells[2].textContent = "—";
+        cells[3].textContent = "UNAVAILABLE";
+        cells[3].className = "watch-state";
+      }
+    }
+
+    const time = new Date().toLocaleTimeString();
+
+    watchlistStatus.textContent =
+      `${successful}/${watchlistSymbols.length} QUOTES UPDATED · ${time}`;
+
+  } finally {
+    refreshWatchlistButton.disabled = false;
+    refreshWatchlistButton.textContent = "REFRESH ↻";
+  }
+}
+
+refreshWatchlistButton.addEventListener(
+  "click",
+  refreshWatchlist
+);
+  
 /* MONETRA LIVE STOCK INTELLIGENCE */
 const stockForm = document.getElementById("stockSearch");
 const stockInput = document.getElementById("stockSymbol");
