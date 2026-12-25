@@ -12,81 +12,76 @@ const MARKET_INSTRUMENTS = [
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
-    return res.status(405).json({
-      error: "Method not allowed"
-    });
+    return res.status(405).json({ error: "Method not allowed" });
   }
 
   const apiKey = process.env.TWELVE_DATA_API_KEY;
 
   if (!apiKey) {
     return res.status(500).json({
-      error: "Market data API key is not configured"
+      error: "API key not configured"
     });
   }
 
   try {
-    const results = await Promise.all(
-      MARKET_INSTRUMENTS.map(async instrument => {
-        try {
-          const url = new URL(
-            "https://api.twelvedata.com/quote"
-          );
+    const results = [];
 
-          url.searchParams.set("symbol", instrument.symbol);
-          url.searchParams.set("apikey", apiKey);
+    // Only six instruments per refresh.
+    for (const instrument of MARKET_INSTRUMENTS.slice(0, 6)) {
+      try {
+        const url = new URL(
+          "https://api.twelvedata.com/quote"
+        );
 
-          const response = await fetch(url, {
-            signal: AbortSignal.timeout(12000)
-          });
+        url.searchParams.set("symbol", instrument.symbol);
+        url.searchParams.set("apikey", apiKey);
 
-          const data = await response.json();
+        const response = await fetch(url);
+        const data = await response.json();
 
-          if (
-            !response.ok ||
-            data.status === "error" ||
-            data.code
-          ) {
-            return {
-              id: instrument.id,
-              symbol: instrument.symbol,
-              status: "unavailable",
-              message: data.message || "Quote unavailable"
-            };
-          }
-
-          const close = Number(data.close);
-
-          if (!Number.isFinite(close)) {
-            return {
-              id: instrument.id,
-              symbol: instrument.symbol,
-              status: "unavailable",
-              message: "No valid price returned"
-            };
-          }
-
-          return {
-            id: instrument.id,
-            symbol: data.symbol || instrument.symbol,
-            status: "ok",
-            close,
-            change: data.change,
-            percent_change: data.percent_change,
-            currency: data.currency || instrument.currency,
-            datetime: data.datetime || null
-          };
-
-        } catch (error) {
-          return {
-            id: instrument.id,
-            symbol: instrument.symbol,
+        if (
+          !response.ok ||
+          data.status === "error" ||
+          data.code
+        ) {
+          results.push({
+            ...instrument,
             status: "unavailable",
-            message: "Provider request failed"
-          };
+            message: data.message || "Quote unavailable"
+          });
+          continue;
         }
-      })
-    );
+
+        const price = Number(data.close);
+
+        if (!Number.isFinite(price)) {
+          results.push({
+            ...instrument,
+            status: "unavailable",
+            message: "No valid price returned"
+          });
+          continue;
+        }
+
+        results.push({
+          id: instrument.id,
+          symbol: data.symbol || instrument.symbol,
+          status: "ok",
+          close: price,
+          change: data.change,
+          percent_change: data.percent_change,
+          currency: data.currency || instrument.currency,
+          datetime: data.datetime || null
+        });
+
+      } catch (error) {
+        results.push({
+          ...instrument,
+          status: "unavailable",
+          message: "Request failed"
+        });
+      }
+    }
 
     res.setHeader(
       "Cache-Control",
@@ -101,7 +96,7 @@ export default async function handler(req, res) {
 
   } catch (error) {
     return res.status(500).json({
-      error: "Unable to retrieve global market data"
+      error: "Unable to retrieve market data"
     });
   }
 }
