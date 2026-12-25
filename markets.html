@@ -518,6 +518,129 @@ footer{
   margin-top:20px;
 }
 
+
+
+/* GLOBAL MARKET OVERVIEW */
+.global-markets {
+  margin: 35px 0 55px;
+  padding: 27px;
+  background: linear-gradient(135deg, #111a29, #121f31);
+  border: 1px solid rgba(200,241,105,.22);
+  border-radius: 8px;
+}
+.global-markets-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:18px;
+  margin-bottom:22px;
+}
+.global-markets-head h2 {
+  font:500 25px "Space Grotesk";
+}
+.global-markets-subtitle {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+  margin-top:9px;
+  max-width:620px;
+}
+.global-refresh {
+  flex-shrink:0;
+  padding:11px 15px;
+  border:1px solid var(--lime);
+  border-radius:4px;
+  background:var(--lime);
+  color:#101720;
+  font:600 10px "DM Mono";
+  cursor:pointer;
+}
+.global-refresh:disabled {opacity:.55;cursor:wait}
+.global-market-status {
+  color:var(--muted);
+  font:9px "DM Mono";
+  margin-bottom:20px;
+  line-height:1.7;
+}
+.global-market-group {margin-top:22px}
+.global-market-group h3 {
+  color:var(--lime);
+  font:10px "DM Mono";
+  letter-spacing:1.5px;
+  margin-bottom:11px;
+}
+.global-market-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px;
+}
+.global-market-card {
+  min-width:0;
+  padding:17px;
+  background:rgba(255,255,255,.025);
+  border:1px solid var(--line);
+  border-radius:5px;
+}
+.global-market-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:10px;
+}
+.global-market-name {
+  font:500 13px "Space Grotesk";
+}
+.global-market-symbol {
+  color:var(--muted);
+  font:9px "DM Mono";
+  margin-top:5px;
+}
+.global-market-badge {
+  color:var(--muted);
+  font:8px "DM Mono";
+  white-space:nowrap;
+}
+.global-market-price {
+  display:block;
+  margin:18px 0 7px;
+  font:600 clamp(19px,2.2vw,25px) "Space Grotesk";
+  overflow-wrap:anywhere;
+}
+.global-market-change {
+  font:10px "DM Mono";
+  color:var(--muted);
+}
+.global-market-change.up {color:var(--lime)}
+.global-market-change.down {color:#ff8585}
+.global-market-time {
+  color:var(--muted);
+  font:8px "DM Mono";
+  margin-top:11px;
+}
+.global-market-card.unavailable .global-market-price {
+  color:var(--muted);
+  font:500 14px "DM Mono";
+}
+.global-market-card.unavailable .global-market-badge {color:#ffb1a8}
+.global-market-note {
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.7;
+  margin-top:18px;
+}
+@media(max-width:850px){
+  .global-market-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  .global-markets {padding:18px}
+  .global-markets-head {align-items:flex-start;flex-direction:column}
+  .global-market-grid {grid-template-columns:1fr 1fr;gap:8px}
+  .global-market-card {padding:13px}
+  .global-market-name {font-size:11px}
+  .global-market-price {font-size:18px}
+  .global-market-badge {font-size:7px}
+}
+
 @media(max-width:850px){
   .cards{grid-template-columns:repeat(2,1fr)}
   .dashboard-grid{grid-template-columns:1fr}
@@ -577,11 +700,90 @@ footer{
 </header>
 
 <div class="demo-notice">
-  <strong>DEMONSTRATION MODE</strong> — The historical chart, sector
-  examples and sample index cards on this page are fictional illustrative
-  data. They are not live market quotations, actual index levels or current
-  economic statistics. Use the Live Stock Intelligence panel for API quotes.
+  <strong>DATA NOTE</strong> — The historical chart, sector examples and sample
+  index cards remain fictional illustrative data. The Global Market Overview
+  and Live Stock Intelligence panels request quotes from Twelve Data; availability
+  and delays depend on your provider plan and supported symbols.
 </div>
+
+<!-- GLOBAL MARKET OVERVIEW -->
+<section class="global-markets" id="global-markets">
+  <div class="global-markets-head">
+    <div>
+      <div class="eyebrow">MONETRA / GLOBAL PULSE</div>
+      <h2>Global market overview.</h2>
+      <p class="global-markets-subtitle">
+        Latest available quotes for selected indices, currency pairs and commodities.
+        Each instrument is checked independently so unavailable data is never replaced
+        with a sample price.
+      </p>
+    </div>
+    <button class="global-refresh" id="refreshGlobalMarkets" type="button">
+      REFRESH ↻
+    </button>
+  </div>
+
+  <p class="global-market-status" id="globalMarketStatus" role="status" aria-live="polite">
+    READY · Select refresh to request the latest available quotes.
+  </p>
+
+  <div class="global-market-group">
+    <h3>GLOBAL INDICES</h3>
+    <div class="global-market-grid">
+      <article class="global-market-card" data-market-id="sp500">
+        <div class="global-market-top"><div><div class="global-market-name">S&amp;P 500</div><div class="global-market-symbol">SPX</div></div><span class="global-market-badge">READY</span></div>
+        <strong class="global-market-price">—</strong><div class="global-market-change">Awaiting quote</div><div class="global-market-time">Twelve Data</div>
+      </article>
+      <article class="global-market-card" data-market-id="nasdaq">
+        <div class="global-market-top"><div><div class="global-market-name">NASDAQ Composite</div><div class="global-market-symbol">IXIC</div></div><span class="global-market-badge">READY</span></div>
+        <strong class="global-market-price">—</strong><div class="global-market-change">Awaiting quote</div><div class="global-market-time">Twelve Data</div>
+      </article>
+      <article class="global-market-card" data-market-id="nifty">
+        <div class="global-market-top"><div><div class="global-market-name">NIFTY 50</div><div class="global-market-symbol">NIFTY · NSE</div></div><span class="global-market-badge">READY</span></div>
+        <strong class="global-market-price">—</strong><div class="global-market-change">Awaiting quote</div><div class="global-market-time">Twelve Data</div>
+      </article>
+      <article class="global-market-card" data-market-id="sensex">
+        <div class="global-market-top"><div><div class="global-market-name">S&amp;P BSE SENSEX</div><div class="global-market-symbol">SENSEX · BSE</div></div><span class="global-market-badge">READY</span></div>
+        <strong class="global-market-price">—</strong><div class="global-market-change">Awaiting quote</div><div class="global-market-time">Twelve Data</div>
+      </article>
+    </div>
+  </div>
+
+  <div class="global-market-group">
+    <h3>FOREIGN EXCHANGE</h3>
+    <div class="global-market-grid">
+      <article class="global-market-card" data-market-id="usdinr">
+        <div class="global-market-top"><div><div class="global-market-name">US Dollar / Indian Rupee</div><div class="global-market-symbol">USD/INR</div></div><span class="global-market-badge">READY</span></div>
+        <strong class="global-market-price">—</strong><div class="global-market-change">Awaiting quote</div><div class="global-market-time">Twelve Data</div>
+      </article>
+      <article class="global-market-card" data-market-id="eurusd">
+        <div class="global-market-top"><div><div class="global-market-name">Euro / US Dollar</div><div class="global-market-symbol">EUR/USD</div></div><span class="global-market-badge">READY</span></div>
+        <strong class="global-market-price">—</strong><div class="global-market-change">Awaiting quote</div><div class="global-market-time">Twelve Data</div>
+      </article>
+    </div>
+  </div>
+
+  <div class="global-market-group">
+    <h3>COMMODITIES</h3>
+    <div class="global-market-grid">
+      <article class="global-market-card" data-market-id="gold">
+        <div class="global-market-top"><div><div class="global-market-name">Gold Spot</div><div class="global-market-symbol">XAU/USD</div></div><span class="global-market-badge">READY</span></div>
+        <strong class="global-market-price">—</strong><div class="global-market-change">Awaiting quote</div><div class="global-market-time">Twelve Data</div>
+      </article>
+      <article class="global-market-card" data-market-id="crude">
+        <div class="global-market-top"><div><div class="global-market-name">WTI Crude Oil</div><div class="global-market-symbol">WTI/USD</div></div><span class="global-market-badge">READY</span></div>
+        <strong class="global-market-price">—</strong><div class="global-market-change">Awaiting quote</div><div class="global-market-time">Twelve Data</div>
+      </article>
+    </div>
+  </div>
+
+  <p class="global-market-note">
+    Quotes are supplied by Twelve Data and may be delayed. Instrument coverage and
+    permissions depend on your subscription. An UNAVAILABLE status can mean that a
+    symbol is not recognised, the instrument is not included in your plan, or the
+    provider has no current quote. This is an educational market-information display.
+  </p>
+</section>
 
 <!-- LIVE MARKET WATCHLIST -->
 <section class="watchlist-panel" id="market-watchlist">
@@ -892,6 +1094,103 @@ footer{
 
 <script>
   
+
+/* MONETRA GLOBAL MARKET OVERVIEW */
+const globalRefreshButton = document.getElementById("refreshGlobalMarkets");
+const globalMarketStatus = document.getElementById("globalMarketStatus");
+
+function globalFormatNumber(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return null;
+  return number.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+function renderGlobalMarketCard(item) {
+  const card = document.querySelector(
+    `.global-market-card[data-market-id="${item.id}"]`
+  );
+  if (!card) return;
+
+  const priceElement = card.querySelector(".global-market-price");
+  const changeElement = card.querySelector(".global-market-change");
+  const badgeElement = card.querySelector(".global-market-badge");
+  const timeElement = card.querySelector(".global-market-time");
+  const price = globalFormatNumber(item.close);
+
+  card.classList.remove("unavailable");
+
+  if (item.status !== "ok" || price === null) {
+    card.classList.add("unavailable");
+    priceElement.textContent = "UNAVAILABLE";
+    changeElement.textContent = item.message || "No quote returned";
+    changeElement.className = "global-market-change";
+    badgeElement.textContent = "UNAVAILABLE";
+    timeElement.textContent = "Check symbol or plan access";
+    return;
+  }
+
+  const currency = item.currency ? `${item.currency} ` : "";
+  priceElement.textContent = `${currency}${price}`;
+  badgeElement.textContent = "QUOTE AVAILABLE";
+
+  const change = Number(item.change);
+  const percent = Number(item.percent_change);
+  if (Number.isFinite(change)) {
+    const sign = change > 0 ? "+" : "";
+    const percentText = Number.isFinite(percent)
+      ? ` (${sign}${percent.toFixed(2)}%)`
+      : "";
+    changeElement.textContent = `${sign}${globalFormatNumber(change)}${percentText}`;
+    changeElement.className = "global-market-change " +
+      (change > 0 ? "up" : change < 0 ? "down" : "");
+  } else {
+    changeElement.textContent = "Change not supplied";
+    changeElement.className = "global-market-change";
+  }
+
+  timeElement.textContent = item.datetime
+    ? `Provider timestamp · ${item.datetime}`
+    : "Latest timestamp not supplied";
+}
+
+async function refreshGlobalMarkets() {
+  globalRefreshButton.disabled = true;
+  globalRefreshButton.textContent = "LOADING...";
+  globalMarketStatus.textContent = "CONNECTING · Requesting global market quotes...";
+
+  try {
+    const response = await fetch("/api/global-markets", { cache: "no-store" });
+    const data = await response.json();
+
+    if (!response.ok || !Array.isArray(data.results)) {
+      throw new Error(data.error || "Global market request failed.");
+    }
+
+    let available = 0;
+    data.results.forEach(item => {
+      renderGlobalMarketCard(item);
+      if (item.status === "ok" && globalFormatNumber(item.close) !== null) {
+        available++;
+      }
+    });
+
+    const time = new Date().toLocaleTimeString();
+    globalMarketStatus.textContent =
+      `${available}/${data.results.length} QUOTES AVAILABLE · CHECKED ${time}`;
+  } catch (error) {
+    globalMarketStatus.textContent =
+      `REQUEST ERROR · ${error.message || "Unable to retrieve global quotes."}`;
+  } finally {
+    globalRefreshButton.disabled = false;
+    globalRefreshButton.textContent = "REFRESH ↻";
+  }
+}
+
+globalRefreshButton.addEventListener("click", refreshGlobalMarkets);
+
 /* MONETRA LIVE MARKET WATCHLIST */
 const watchlistSymbols = [
   { symbol: "AAPL", company: "Apple" },
