@@ -855,8 +855,8 @@ async function loadGlobalMarkets() {
     const result = await response.json();
 
     const markets = Array.isArray(result)
-      ? result
-      : result.markets || result.data || [];
+  ? result
+  : result.results || result.markets || result.data || [];
 
     let successful = 0;
 
