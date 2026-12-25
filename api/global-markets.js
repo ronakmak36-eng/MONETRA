@@ -29,8 +29,7 @@ const INDEX_INSTRUMENTS = [
 const MARKET_INSTRUMENTS = [
   { id: "usdinr", symbol: "USD/INR", currency: "INR" },
   { id: "eurusd", symbol: "EUR/USD", currency: "USD" },
-  { id: "gold", symbol: "XAU/USD", currency: "USD" },
-  { id: "crude", symbol: "WTI/USD", currency: "USD" }
+  { id: "gold", symbol: "XAU/USD", currency: "USD" }
 ];
 
 function unavailable(item, message) {
@@ -45,7 +44,7 @@ function unavailable(item, message) {
 
 async function getEulerpoolIndex(item, apiKey) {
   if (!apiKey) {
-    return unavailable(item, "Eulerpool API key not configured");
+    return unavailable(item, "Eulerpool key not configured");
   }
 
   try {
@@ -65,15 +64,15 @@ async function getEulerpoolIndex(item, apiKey) {
     if (!response.ok || data.error) {
       return unavailable(
         item,
-        data.message || data.error || `Eulerpool error (${response.status})`
+        data.message || `Eulerpool error (${response.status})`
       );
     }
 
-    const latest = data.latest || {};
+    const latest = data.latest || data.quotes || {};
     const price = Number(latest.price);
 
     if (!Number.isFinite(price)) {
-      return unavailable(item, "Index price not available");
+      return unavailable(item, "Index price unavailable");
     }
 
     return {
@@ -90,14 +89,14 @@ async function getEulerpoolIndex(item, apiKey) {
     };
 
   } catch (error) {
-    return unavailable(item, "Unable to connect to Eulerpool");
+    return unavailable(item, "Eulerpool connection failed");
   }
 }
 
 async function getTwelveDataMarkets(apiKey) {
   if (!apiKey) {
     return MARKET_INSTRUMENTS.map(item =>
-      unavailable(item, "Twelve Data API key not configured")
+      unavailable(item, "Twelve Data key not configured")
     );
   }
 
@@ -106,17 +105,32 @@ async function getTwelveDataMarkets(apiKey) {
       .map(item => item.symbol)
       .join(",");
 
-    const url = new URL("https://api.twelvedata.com/quote");
+    const url = new URL(
+      "https://api.twelvedata.com/quote"
+    );
 
     url.searchParams.set("symbol", symbols);
     url.searchParams.set("apikey", apiKey);
 
-    const response = await fetch(url);
+    const response = await fetch(url.toString());
+
     const data = await response.json();
+
+    if (response.status === 429) {
+      return MARKET_INSTRUMENTS.map(item =>
+        unavailable(
+          item,
+          "Twelve Data rate limit reached. Try again later."
+        )
+      );
+    }
 
     if (!response.ok) {
       return MARKET_INSTRUMENTS.map(item =>
-        unavailable(item, `Twelve Data error (${response.status})`)
+        unavailable(
+          item,
+          `Twelve Data error (${response.status})`
+        )
       );
     }
 
@@ -132,7 +146,7 @@ async function getTwelveDataMarkets(apiKey) {
       ) {
         return unavailable(
           item,
-          quote?.message || "Quote unavailable from Twelve Data"
+          quote?.message || data.message || "Quote unavailable"
         );
       }
 
@@ -141,8 +155,8 @@ async function getTwelveDataMarkets(apiKey) {
         symbol: item.symbol,
         status: "ok",
         close: Number(quote.close),
-        change: quote.change,
-        percent_change: quote.percent_change,
+        change: quote.change ?? null,
+        percent_change: quote.percent_change ?? null,
         currency: quote.currency || item.currency,
         datetime: quote.datetime || null,
         source: "Twelve Data"
@@ -151,7 +165,7 @@ async function getTwelveDataMarkets(apiKey) {
 
   } catch (error) {
     return MARKET_INSTRUMENTS.map(item =>
-      unavailable(item, "Unable to connect to Twelve Data")
+      unavailable(item, "Twelve Data connection failed")
     );
   }
 }
@@ -167,28 +181,37 @@ export default async function handler(req, res) {
   const twelveDataKey = process.env.TWELVE_DATA_API_KEY;
 
   try {
-    const indexResults = await Promise.all(
-      INDEX_INSTRUMENTS.map(item =>
-        getEulerpoolIndex(item, eulerpoolKey)
-      )
-    );
+    const [indexResults, marketResults] = await Promise.all([
+      Promise.all(
+        INDEX_INSTRUMENTS.map(item =>
+          getEulerpoolIndex(item, eulerpoolKey)
+        )
+      ),
+      getTwelveDataMarkets(twelveDataKey)
+    ]);
 
-    const marketResults = await getTwelveDataMarkets(
-      twelveDataKey
+    const results = [
+      ...indexResults,
+      ...marketResults
+    ];
+
+    // Cache successful responses briefly.
+    // Avoid caching a response containing provider failures.
+    const allAvailable = results.every(
+      item => item.status === "ok"
     );
 
     res.setHeader(
       "Cache-Control",
-      "s-maxage=300, stale-while-revalidate=600"
+      allAvailable
+        ? "s-maxage=120, stale-while-revalidate=300"
+        : "no-store"
     );
 
     return res.status(200).json({
       source: "MONETRA Market Intelligence",
       checked_at: new Date().toISOString(),
-      results: [
-        ...indexResults,
-        ...marketResults
-      ]
+      results
     });
 
   } catch (error) {
