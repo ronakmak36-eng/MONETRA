@@ -1,9 +1,5 @@
 
 const MARKET_INSTRUMENTS = [
-  { id: "sp500", symbol: "SPX", currency: "USD" },
-  { id: "nasdaq", symbol: "IXIC", currency: "USD" },
-  { id: "nifty", symbol: "NIFTY:NSE", currency: "INR" },
-  { id: "sensex", symbol: "SENSEX:BSE", currency: "INR" },
   { id: "usdinr", symbol: "USD/INR", currency: "INR" },
   { id: "eurusd", symbol: "EUR/USD", currency: "USD" },
   { id: "gold", symbol: "XAU/USD", currency: "USD" },
@@ -12,7 +8,9 @@ const MARKET_INSTRUMENTS = [
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
-    return res.status(405).json({ error: "Method not allowed" });
+    return res.status(405).json({
+      error: "Method not allowed"
+    });
   }
 
   const apiKey = process.env.TWELVE_DATA_API_KEY;
@@ -24,68 +22,56 @@ export default async function handler(req, res) {
   }
 
   try {
-    const results = [];
+    const symbols = MARKET_INSTRUMENTS
+      .map(item => item.symbol)
+      .join(",");
 
-    // Only six instruments per refresh.
-    for (const instrument of MARKET_INSTRUMENTS.slice(0, 6)) {
-      try {
-        const url = new URL(
-          "https://api.twelvedata.com/quote"
-        );
+    const url = new URL(
+      "https://api.twelvedata.com/quote"
+    );
 
-        url.searchParams.set("symbol", instrument.symbol);
-        url.searchParams.set("apikey", apiKey);
+    url.searchParams.set("symbol", symbols);
+    url.searchParams.set("apikey", apiKey);
 
-        const response = await fetch(url);
-        const data = await response.json();
+    const response = await fetch(url);
+    const data = await response.json();
 
-        if (
-          !response.ok ||
-          data.status === "error" ||
-          data.code
-        ) {
-          results.push({
-            ...instrument,
-            status: "unavailable",
-            message: data.message || "Quote unavailable"
-          });
-          continue;
-        }
-
-        const price = Number(data.close);
-
-        if (!Number.isFinite(price)) {
-          results.push({
-            ...instrument,
-            status: "unavailable",
-            message: "No valid price returned"
-          });
-          continue;
-        }
-
-        results.push({
-          id: instrument.id,
-          symbol: data.symbol || instrument.symbol,
-          status: "ok",
-          close: price,
-          change: data.change,
-          percent_change: data.percent_change,
-          currency: data.currency || instrument.currency,
-          datetime: data.datetime || null
-        });
-
-      } catch (error) {
-        results.push({
-          ...instrument,
-          status: "unavailable",
-          message: "Request failed"
-        });
-      }
+    if (!response.ok) {
+      return res.status(502).json({
+        error: "Market data request failed"
+      });
     }
+
+    const results = MARKET_INSTRUMENTS.map(item => {
+      const quote = data[item.symbol];
+
+      if (
+        !quote ||
+        quote.status === "error" ||
+        !Number.isFinite(Number(quote.close))
+      ) {
+        return {
+          ...item,
+          status: "unavailable",
+          message: quote?.message || "Quote unavailable"
+        };
+      }
+
+      return {
+        id: item.id,
+        symbol: item.symbol,
+        status: "ok",
+        close: Number(quote.close),
+        change: quote.change,
+        percent_change: quote.percent_change,
+        currency: quote.currency || item.currency,
+        datetime: quote.datetime || null
+      };
+    });
 
     res.setHeader(
       "Cache-Control",
-      "s-maxage=60, stale-while-revalidate=120"
+      "s-maxage=300, stale-while-revalidate=600"
     );
 
     return res.status(200).json({
