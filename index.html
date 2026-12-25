@@ -1,0 +1,1864 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d12">
+  <meta name="description" content="MONETRA — Financial intelligence, market insights and economic perspectives.">
+  <title>MONETRA — Financial Intelligence</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    :root {
+      --bg: #080d12;
+      --surface: #101820;
+      --surface2: #151f28;
+      --lime: #c8f169;
+      --white: #f1f3ed;
+      --muted: #8d9aa4;
+      --line: rgba(255,255,255,.10);
+      --heading: "Space Grotesk", sans-serif;
+      --body: "DM Sans", sans-serif;
+      --mono: "DM Mono", monospace;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 90px;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--white);
+      font-family: var(--body);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    ::selection {
+      background: var(--lime);
+      color: var(--bg);
+    }
+
+    .container {
+      width: min(1200px, 88%);
+      margin: auto;
+    }
+
+    .mono {
+      font-family: var(--mono);
+    }
+
+    .eyebrow {
+      color: var(--lime);
+      font: 11px var(--mono);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .section {
+      padding: 115px 0;
+      position: relative;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 30px;
+      margin-bottom: 48px;
+    }
+
+    .section-head h2 {
+      font: 600 clamp(38px,5vw,64px)/1.05 var(--heading);
+      letter-spacing: -3px;
+      margin-top: 16px;
+    }
+
+    .section-head p {
+      max-width: 390px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .accent {
+      color: var(--lime);
+    }
+
+    /* INTRO */
+
+    .intro {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      transition: opacity .8s, visibility .8s;
+    }
+
+    .intro.done {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .intro-content {
+      text-align: center;
+    }
+
+    .intro-logo {
+      font: 700 clamp(42px,8vw,85px) var(--heading);
+      letter-spacing: -5px;
+    }
+
+    .intro-logo span {
+      color: var(--lime);
+    }
+
+    .intro-label {
+      color: var(--muted);
+      font: 10px var(--mono);
+      letter-spacing: 4px;
+      margin-top: 14px;
+    }
+
+    .intro-line {
+      height: 2px;
+      width: 190px;
+      background: rgba(255,255,255,.1);
+      margin: 35px auto 0;
+      overflow: hidden;
+    }
+
+    .intro-line::after {
+      content: "";
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: var(--lime);
+      transform: scaleX(0);
+      transform-origin: left;
+      animation: loading 1.3s .2s forwards;
+    }
+
+    @keyframes loading {
+      to { transform: scaleX(1); }
+    }
+
+    /* NAVIGATION */
+
+    .navbar {
+      position: fixed;
+      z-index: 100;
+      width: 100%;
+      top: 0;
+      left: 0;
+      padding: 23px 0;
+      border-bottom: 1px solid transparent;
+      transition: .35s;
+    }
+
+    .navbar.scrolled {
+      padding: 15px 0;
+      background: rgba(8,13,18,.93);
+      backdrop-filter: blur(18px);
+      border-color: var(--line);
+    }
+
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font: 700 25px var(--heading);
+      letter-spacing: -1.5px;
+    }
+
+    .logo span {
+      color: var(--lime);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-links a {
+      font: 11px var(--mono);
+      color: var(--muted);
+      transition: color .25s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--lime);
+    }
+
+    .nav-cta {
+      color: var(--bg) !important;
+      background: var(--lime);
+      padding: 12px 17px;
+      border-radius: 3px;
+    }
+
+    .menu-toggle {
+      display: none;
+      background: none;
+      color: var(--white);
+      border: 0;
+      font-size: 25px;
+      cursor: pointer;
+    }
+
+    /* HERO */
+
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 150px 0 95px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      align-items: center;
+      gap: 60px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 700px;
+      height: 700px;
+      border: 1px solid rgba(200,241,105,.07);
+      border-radius: 50%;
+      right: -260px;
+      top: 5%;
+      box-shadow:
+        0 0 0 90px rgba(200,241,105,.018),
+        0 0 0 180px rgba(200,241,105,.012);
+    }
+
+    .hero-kicker {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--lime);
+      font: 10px var(--mono);
+      letter-spacing: 2px;
+      margin-bottom: 30px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 12px var(--lime);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      50% { opacity: .3; }
+    }
+
+    .hero h1 {
+      font: 600 clamp(58px,8vw,105px)/.96 var(--heading);
+      letter-spacing: -7px;
+      max-width: 720px;
+    }
+
+    .hero h1 span {
+      color: var(--lime);
+      display: block;
+    }
+
+    .hero-description {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.9;
+      max-width: 500px;
+      margin-top: 30px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 13px;
+      flex-wrap: wrap;
+      margin-top: 35px;
+    }
+
+    .button {
+      padding: 15px 21px;
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      gap: 12px;
+      align-items: center;
+      transition: .3s;
+    }
+
+    .button-primary {
+      background: var(--lime);
+      color: var(--bg);
+      border-color: var(--lime);
+    }
+
+    .button-primary:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 35px rgba(200,241,105,.15);
+    }
+
+    .button-outline:hover {
+      color: var(--lime);
+      border-color: var(--lime);
+      transform: translateY(-3px);
+    }
+
+    /* HERO VISUAL */
+
+    .hero-visual {
+      position: relative;
+      min-height: 420px;
+      display: grid;
+      place-items: center;
+    }
+
+    .orbit {
+      position: absolute;
+      width: min(100%,440px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(200,241,105,.12);
+      border-radius: 50%;
+      animation: orbit 35s linear infinite;
+    }
+
+    .orbit::before,
+    .orbit::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 15px var(--lime);
+    }
+
+    .orbit::before {
+      top: 15%;
+      left: 16%;
+    }
+
+    .orbit::after {
+      right: 7%;
+      bottom: 32%;
+      width: 5px;
+      height: 5px;
+    }
+
+    .orbit.two {
+      width: 330px;
+      border-style: dashed;
+      opacity: .5;
+      animation-direction: reverse;
+      animation-duration: 50s;
+    }
+
+    @keyframes orbit {
+      to { transform: rotate(360deg); }
+    }
+
+    .visual-core {
+      width: 245px;
+      height: 245px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      position: relative;
+      background:
+        radial-gradient(circle at 35% 30%, #263c34, #101a1b 45%, #080d12 75%);
+      border: 1px solid rgba(200,241,105,.35);
+      box-shadow:
+        0 0 70px rgba(200,241,105,.08),
+        inset 0 0 50px rgba(200,241,105,.06);
+    }
+
+    .visual-core::after {
+      content: "";
+      position: absolute;
+      inset: 13px;
+      border: 1px solid rgba(200,241,105,.17);
+      border-radius: 50%;
+    }
+
+    .core-text {
+      text-align: center;
+    }
+
+    .core-text strong {
+      display: block;
+      font: 600 40px var(--heading);
+      letter-spacing: -3px;
+    }
+
+    .core-text span {
+      color: var(--lime);
+      font: 9px var(--mono);
+      letter-spacing: 3px;
+    }
+
+    .floating-label {
+      position: absolute;
+      padding: 12px 15px;
+      background: rgba(16,24,32,.88);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+      font: 10px var(--mono);
+      color: var(--muted);
+      animation: float 5s ease-in-out infinite;
+    }
+
+    .floating-label strong {
+      color: var(--lime);
+      display: block;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    .label-a {
+      top: 18%;
+      right: -2%;
+    }
+
+    .label-b {
+      bottom: 18%;
+      left: -1%;
+      animation-delay: -2s;
+    }
+
+    @keyframes float {
+      50% { transform: translateY(-9px); }
+    }
+
+    .hero-bottom {
+      position: absolute;
+      bottom: 35px;
+      left: 6%;
+      color: var(--muted);
+      font: 10px var(--mono);
+      letter-spacing: 2px;
+    }
+
+    /* TICKER */
+
+    .ticker {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      background: rgba(255,255,255,.015);
+      padding: 17px 0;
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: ticker 36s linear infinite;
+    }
+
+    .ticker:hover .ticker-track {
+      animation-play-state: paused;
+    }
+
+    .ticker-item {
+      padding: 0 32px;
+      font: 10px var(--mono);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .ticker-item strong {
+      color: var(--white);
+      margin-right: 10px;
+    }
+
+    .ticker-item span {
+      color: var(--lime);
+    }
+
+    @keyframes ticker {
+      to { transform: translateX(-50%); }
+    }
+
+    /* MARKET OVERVIEW */
+
+    .market {
+      background: #0a1117;
+    }
+
+    .demo-note {
+      color: var(--muted);
+      font: 10px var(--mono);
+      border: 1px solid var(--line);
+      padding: 10px 13px;
+      display: inline-block;
+      margin-top: 14px;
+    }
+
+    .market-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 13px;
+    }
+
+    .market-card {
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      transition: .35s;
+    }
+
+    .market-card:hover {
+      border-color: rgba(200,241,105,.55);
+      transform: translateY(-5px);
+    }
+
+    .market-card small {
+      color: var(--muted);
+      font: 10px var(--mono);
+      letter-spacing: 1px;
+    }
+
+    .market-card h3 {
+      font: 600 27px var(--heading);
+      margin: 20px 0 9px;
+    }
+
+    .market-change {
+      font: 11px var(--mono);
+      color: var(--lime);
+    }
+
+    .chart-wrap {
+      margin-top: 22px;
+      height: 32px;
+      opacity: .9;
+    }
+
+    /* CHART */
+
+    .chart-section {
+      background: var(--bg);
+    }
+
+    .chart-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      padding: 30px;
+    }
+
+    .chart-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 28px;
+    }
+
+    .chart-top h3 {
+      font: 600 22px var(--heading);
+    }
+
+    .chart-top p {
+      color: var(--muted);
+      font: 10px var(--mono);
+      margin-top: 7px;
+    }
+
+    .chart-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .chart-tabs button {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      padding: 8px 12px;
+      cursor: pointer;
+      font: 10px var(--mono);
+    }
+
+    .chart-tabs button.active {
+      color: var(--bg);
+      background: var(--lime);
+      border-color: var(--lime);
+    }
+
+    .chart-container {
+      height: 320px;
+      position: relative;
+    }
+
+    /* RESEARCH */
+
+    .research {
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .research-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 16px;
+    }
+
+    .research-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      padding: 27px;
+      min-height: 285px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: .35s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .research-card::before {
+      content: "";
+      position: absolute;
+      top: -100px;
+      right: -100px;
+      width: 200px;
+      height: 200px;
+      background: rgba(200,241,105,.07);
+      border-radius: 50%;
+      filter: blur(35px);
+      opacity: 0;
+      transition: .4s;
+    }
+
+    .research-card:hover {
+      border-color: var(--lime);
+      transform: translateY(-7px);
+    }
+
+    .research-card:hover::before {
+      opacity: 1;
+    }
+
+    .research-number {
+      color: var(--lime);
+      font: 11px var(--mono);
+    }
+
+    .research-card h3 {
+      font: 600 24px var(--heading);
+      margin: 25px 0 12px;
+      position: relative;
+    }
+
+    .research-card p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.8;
+      position: relative;
+    }
+
+    .research-link {
+      font: 10px var(--mono);
+      color: var(--lime);
+      margin-top: 25px;
+      position: relative;
+    }
+
+    /* ECONOMICS */
+
+    .economics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 50px;
+      align-items: center;
+    }
+
+    .economics-copy h2 {
+      font: 600 clamp(38px,5vw,60px)/1.05 var(--heading);
+      letter-spacing: -3px;
+      margin: 18px 0;
+    }
+
+    .economics-copy p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.9;
+      max-width: 480px;
+    }
+
+    .economics-visual {
+      min-height: 350px;
+      background:
+        linear-gradient(135deg, rgba(200,241,105,.08), transparent 50%),
+        var(--surface);
+      border: 1px solid var(--line);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .economics-visual::after {
+      content: "";
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      border: 1px solid rgba(200,241,105,.12);
+      border-radius: 50%;
+      right: -100px;
+      bottom: -150px;
+      box-shadow: 0 0 0 35px rgba(200,241,105,.025),
+                  0 0 0 70px rgba(200,241,105,.02);
+    }
+
+    .econ-label {
+      color: var(--muted);
+      font: 10px var(--mono);
+      letter-spacing: 1px;
+    }
+
+    .econ-title {
+      font: 600 48px var(--heading);
+      letter-spacing: -3px;
+    }
+
+    .econ-title span {
+      color: var(--lime);
+    }
+
+    .econ-footer {
+      color: var(--muted);
+      font: 10px var(--mono);
+      line-height: 1.8;
+    }
+
+    /* LEARNING */
+
+    .learning {
+      background: #0a1117;
+    }
+
+    .learning-grid {
+      display: grid;
+      grid-template-columns: repeat(2,1fr);
+      gap: 14px;
+    }
+
+    .learning-card {
+      padding: 27px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      transition: .3s;
+    }
+
+    .learning-card:hover {
+      border-color: var(--lime);
+      transform: translateY(-4px);
+    }
+
+    .learning-card span {
+      color: var(--lime);
+      font: 10px var(--mono);
+    }
+
+    .learning-card h3 {
+      font: 600 20px var(--heading);
+      margin: 15px 0 8px;
+    }
+
+    .learning-card p {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    /* ABOUT BRAND */
+
+    .about-brand {
+      border-top: 1px solid var(--line);
+    }
+
+    .brand-story {
+      display: grid;
+      grid-template-columns: .7fr 1.3fr;
+      gap: 80px;
+    }
+
+    .brand-mark {
+      font: 700 clamp(50px,8vw,100px)/.9 var(--heading);
+      letter-spacing: -7px;
+      color: var(--lime);
+    }
+
+    .brand-copy {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 2;
+    }
+
+    .brand-copy strong {
+      color: var(--white);
+    }
+
+    .creator {
+      display: inline-block;
+      border: 1px solid var(--line);
+      padding: 14px 18px;
+      margin-top: 30px;
+      font: 10px var(--mono);
+      color: var(--muted);
+    }
+
+    .creator span {
+      color: var(--lime);
+    }
+
+    /* CONTACT */
+
+    .contact {
+      padding: 110px 0;
+      background:
+        radial-gradient(ellipse at 80% 50%, rgba(200,241,105,.09), transparent 45%),
+        var(--surface);
+      border-top: 1px solid var(--line);
+    }
+
+    .contact-inner {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 35px;
+    }
+
+    .contact h2 {
+      font: 600 clamp(42px,7vw,76px)/1 var(--heading);
+      letter-spacing: -4px;
+      margin: 18px 0;
+    }
+
+    .contact h2 span {
+      color: var(--lime);
+    }
+
+    .contact p {
+      color: var(--muted);
+      max-width: 460px;
+      line-height: 1.8;
+      font-size: 14px;
+    }
+
+    .contact-link {
+      display: inline-block;
+      padding: 15px 20px;
+      background: var(--lime);
+      color: var(--bg);
+      font: 600 12px var(--mono);
+      margin-top: 28px;
+      transition: .3s;
+    }
+
+    .contact-link:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(200,241,105,.15);
+    }
+
+    /* FOOTER */
+
+    footer {
+      padding: 28px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font: 10px var(--mono);
+    }
+
+    .footer-inner strong {
+      color: var(--lime);
+    }
+
+    /* MOTION */
+
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      filter: blur(4px);
+      transition:
+        opacity .8s cubic-bezier(.16,1,.3,1),
+        transform .8s cubic-bezier(.16,1,.3,1),
+        filter .8s cubic-bezier(.16,1,.3,1);
+    }
+
+    .js .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    .js .reveal[data-delay="1"] { transition-delay: .1s; }
+    .js .reveal[data-delay="2"] { transition-delay: .2s; }
+    .js .reveal[data-delay="3"] { transition-delay: .3s; }
+
+    .hero-copy > * {
+      opacity: 0;
+    }
+
+    .hero-visual {
+      opacity: 0;
+    }
+
+    /* RESPONSIVE */
+
+    @media(max-width: 900px) {
+      .hero-grid {
+        grid-template-columns: 1fr .8fr;
+        gap: 25px;
+      }
+
+      .hero h1 {
+        letter-spacing: -4px;
+      }
+
+      .market-grid {
+        grid-template-columns: repeat(2,1fr);
+      }
+
+      .research-grid {
+        grid-template-columns: repeat(2,1fr);
+      }
+
+      .economics-grid {
+        gap: 25px;
+      }
+
+      .brand-story {
+        gap: 35px;
+      }
+    }
+
+    @media(max-width: 650px) {
+      .container {
+        width: 88%;
+      }
+
+      .section {
+        padding: 80px 0;
+      }
+
+      .section-head {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .menu-toggle {
+        display: block;
+      }
+
+      .nav-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 18px 6%;
+        background: rgba(8,13,18,.98);
+        border-bottom: 1px solid var(--line);
+      }
+
+      .nav-links.open {
+        display: flex;
+      }
+
+      .nav-links a {
+        padding: 14px 0;
+      }
+
+      .nav-cta {
+        text-align: center;
+        margin-top: 10px;
+      }
+
+      .hero {
+        min-height: auto;
+        padding: 145px 0 90px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 40px;
+      }
+
+      .hero h1 {
+        font-size: clamp(58px,13vw,85px);
+        letter-spacing: -4px;
+      }
+
+      .hero-visual {
+        min-height: 350px;
+      }
+
+      .visual-core {
+        width: 195px;
+        height: 195px;
+      }
+
+      .orbit {
+        width: 320px;
+      }
+
+      .orbit.two {
+        width: 255px;
+      }
+
+      .label-a {
+        right: 0;
+      }
+
+      .label-b {
+        left: 0;
+      }
+
+      .hero-bottom {
+        display: none;
+      }
+
+      .market-grid {
+        grid-template-columns: repeat(2,1fr);
+      }
+
+      .market-card {
+        padding: 18px;
+      }
+
+      .market-card h3 {
+        font-size: 22px;
+      }
+
+      .chart-panel {
+        padding: 18px;
+      }
+
+      .chart-top {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .chart-container {
+        height: 250px;
+      }
+
+      .research-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .economics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .learning-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .brand-story {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+
+      .contact-inner {
+        align-items: start;
+        flex-direction: column;
+      }
+
+      .contact h2 {
+        letter-spacing: -2px;
+      }
+    }
+
+    @media(max-width: 380px) {
+      .market-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero h1 {
+        font-size: 54px;
+      }
+
+      .chart-tabs button {
+        padding: 7px 9px;
+      }
+    }
+
+    @media(prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .js .reveal {
+        opacity: 1;
+        transform: none;
+        filter: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- CINEMATIC INTRO -->
+
+  <div class="intro" id="intro">
+    <div class="intro-content">
+      <div class="intro-logo">MONETRA<span>.</span></div>
+      <div class="intro-label">FINANCIAL INTELLIGENCE</div>
+      <div class="intro-line"></div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION -->
+
+  <header class="navbar" id="navbar">
+    <div class="container nav-inner">
+      <a href="#home" class="logo">MONETRA<span>.</span></a>
+
+      <button class="menu-toggle" id="menuToggle"
+        aria-label="Toggle navigation" aria-expanded="false">☰</button>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#home">Overview</a>
+        <a href="#markets">Markets</a>
+        <a href="#research">Research</a>
+        <a href="#economics">Economics</a>
+        <a href="#learning">Learn</a>
+        <a href="#about" class="nav-cta">Our story ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- HERO -->
+
+    <section class="hero" id="home">
+      <div class="container hero-grid">
+
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span class="live-dot"></span>
+            THINK CLEARER. UNDERSTAND MARKETS.
+          </div>
+
+          <h1>
+            Beyond the
+            <span>numbers.</span>
+          </h1>
+
+          <p class="hero-description">
+            Explore the forces shaping financial markets, businesses
+            and the global economy. A space for research, insight
+            and financial understanding.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#markets" class="button button-primary">
+              Explore markets ↗
+            </a>
+            <a href="#about" class="button button-outline">
+              Discover MONETRA
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="orbit"></div>
+          <div class="orbit two"></div>
+
+          <div class="visual-core">
+            <div class="core-text">
+              <strong>M.</strong>
+              <span>INTELLIGENCE</span>
+            </div>
+          </div>
+
+          <div class="floating-label label-a">
+            MARKET THINKING
+            <strong>Beyond headlines.</strong>
+          </div>
+
+          <div class="floating-label label-b">
+            FINANCIAL CLARITY
+            <strong>Understand more.</strong>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="hero-bottom">INDEPENDENT FINANCIAL PERSPECTIVES / 001</div>
+    </section>
+
+    <!-- TICKER -->
+
+    <div class="ticker">
+      <div class="ticker-track">
+        <div class="ticker-item"><strong>MARKET INTELLIGENCE</strong><span>✳</span></div>
+        <div class="ticker-item"><strong>ECONOMIC PERSPECTIVES</strong><span>✳</span></div>
+        <div class="ticker-item"><strong>COMPANY RESEARCH</strong><span>✳</span></div>
+        <div class="ticker-item"><strong>FINANCIAL EDUCATION</strong><span>✳</span></div>
+        <div class="ticker-item"><strong>MARKET INTELLIGENCE</strong><span>✳</span></div>
+        <div class="ticker-item"><strong>ECONOMIC PERSPECTIVES</strong><span>✳</span></div>
+        <div class="ticker-item"><strong>COMPANY RESEARCH</strong><span>✳</span></div>
+        <div class="ticker-item"><strong>FINANCIAL EDUCATION</strong><span>✳</span></div>
+      </div>
+    </div>
+
+    <!-- MARKET OVERVIEW -->
+
+    <section class="section market" id="markets">
+      <div class="container">
+
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">01 / Market overview</div>
+            <h2>Numbers tell<br>part of the story.</h2>
+            <div class="demo-note">
+              DEMONSTRATION DATA · NOT LIVE MARKET QUOTES
+            </div>
+          </div>
+
+          <p>
+            Financial markets reflect expectations, business activity
+            and investor sentiment. Explore this illustrative
+            dashboard as a starting point for understanding them.
+          </p>
+        </div>
+
+        <div class="market-grid">
+
+          <article class="market-card reveal" data-delay="1">
+            <small>INDEX / A</small>
+            <h3>24,850</h3>
+            <div class="market-change">+0.82% illustrative</div>
+            <div class="chart-wrap"><canvas id="mini1"></canvas></div>
+          </article>
+
+          <article class="market-card reveal" data-delay="2">
+            <small>INDEX / B</small>
+            <h3>18,420</h3>
+            <div class="market-change">+0.46% illustrative</div>
+            <div class="chart-wrap"><canvas id="mini2"></canvas></div>
+          </article>
+
+          <article class="market-card reveal" data-delay="3">
+            <small>ASSET / C</small>
+            <h3>1,245</h3>
+            <div class="market-change">+1.15% illustrative</div>
+            <div class="chart-wrap"><canvas id="mini3"></canvas></div>
+          </article>
+
+          <article class="market-card reveal" data-delay="1">
+            <small>ASSET / D</small>
+            <h3>82.40</h3>
+            <div class="market-change">+0.28% illustrative</div>
+            <div class="chart-wrap"><canvas id="mini4"></canvas></div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE CHART -->
+
+    <section class="section chart-section">
+      <div class="container">
+
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">02 / Data visualisation</div>
+            <h2>See the bigger<br>picture.</h2>
+          </div>
+          <p>
+            Explore a sample financial time series. Switch the
+            displayed periods to see how an interactive chart behaves.
+          </p>
+        </div>
+
+        <div class="chart-panel reveal">
+
+          <div class="chart-top">
+            <div>
+              <h3>Market performance</h3>
+              <p>ILLUSTRATIVE SERIES · INDEXED VALUES</p>
+            </div>
+
+            <div class="chart-tabs">
+              <button class="active" data-period="1M">1M</button>
+              <button data-period="3M">3M</button>
+              <button data-period="6M">6M</button>
+              <button data-period="1Y">1Y</button>
+            </div>
+          </div>
+
+          <div class="chart-container">
+            <canvas id="mainChart"></canvas>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- RESEARCH -->
+
+    <section class="section research" id="research">
+      <div class="container">
+
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">03 / Research desk</div>
+            <h2>Understand<br>what moves value.</h2>
+          </div>
+
+          <p>
+            Look beyond headlines. Study companies, industries
+            and the decisions that shape long-term business value.
+          </p>
+        </div>
+
+        <div class="research-grid">
+
+          <article class="research-card reveal" data-delay="1">
+            <div class="research-number">RESEARCH / 001</div>
+            <div>
+              <h3>Company fundamentals</h3>
+              <p>
+                Explore revenue, profitability, balance sheets,
+                cash flow and the foundations of business performance.
+              </p>
+              <div class="research-link">EXPLORE THE CONCEPT ↗</div>
+            </div>
+          </article>
+
+          <article class="research-card reveal" data-delay="2">
+            <div class="research-number">RESEARCH / 002</div>
+            <div>
+              <h3>Industry analysis</h3>
+              <p>
+                Understand competitive landscapes, market structures,
+                business models and changing industry dynamics.
+              </p>
+              <div class="research-link">EXPLORE THE CONCEPT ↗</div>
+            </div>
+          </article>
+
+          <article class="research-card reveal" data-delay="3">
+            <div class="research-number">RESEARCH / 003</div>
+            <div>
+              <h3>Valuation principles</h3>
+              <p>
+                Learn how analysts approach valuation, financial
+                ratios, assumptions and business expectations.
+              </p>
+              <div class="research-link">EXPLORE THE CONCEPT ↗</div>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ECONOMICS -->
+
+    <section class="section" id="economics">
+      <div class="container economics-grid">
+
+        <div class="economics-copy reveal">
+          <div class="eyebrow">04 / Economic perspective</div>
+          <h2>Markets don't exist in isolation.</h2>
+          <p>
+            Interest rates, inflation, employment, public policy
+            and international trade influence how economies function.
+            MONETRA explores these connections through accessible
+            explanations and research-led perspectives.
+          </p>
+
+          <a href="#learning" class="button button-outline" style="margin-top:28px">
+            Explore learning ↗
+          </a>
+        </div>
+
+        <div class="economics-visual reveal" data-delay="2">
+          <div class="econ-label">THE GLOBAL ECONOMY / 004</div>
+
+          <div>
+            <div class="econ-title">Macro<span>.</span><br>Matters.</div>
+          </div>
+
+          <div class="econ-footer">
+            INFLATION / INTEREST RATES / TRADE<br>
+            UNDERSTANDING THE BIGGER PICTURE
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- LEARNING -->
+
+    <section class="section learning" id="learning">
+      <div class="container">
+
+        <div class="section-head reveal">
+          <div>
+            <div class="eyebrow">05 / Knowledge library</div>
+            <h2>Learn the language<br>of finance.</h2>
+          </div>
+
+          <p>
+            Build financial understanding one concept at a time.
+            Start with the fundamentals and develop your perspective.
+          </p>
+        </div>
+
+        <div class="learning-grid">
+
+          <article class="learning-card reveal" data-delay="1">
+            <span>01 / FOUNDATIONS</span>
+            <h3>Understanding financial statements</h3>
+            <p>Learn how income statements, balance sheets and cash flow statements connect.</p>
+          </article>
+
+          <article class="learning-card reveal" data-delay="2">
+            <span>02 / MARKETS</span>
+            <h3>How stock markets work</h3>
+            <p>Understand exchanges, market participants, price discovery and indices.</p>
+          </article>
+
+          <article class="learning-card reveal" data-delay="1">
+            <span>03 / ECONOMICS</span>
+            <h3>Inflation and interest rates</h3>
+            <p>Explore purchasing power, central banks and the cost of borrowing.</p>
+          </article>
+
+          <article class="learning-card reveal" data-delay="2">
+            <span>04 / BUSINESS</span>
+            <h3>How businesses create value</h3>
+            <p>Discover revenue models, competitive advantages and operating economics.</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT BRAND -->
+
+    <section class="section about-brand" id="about">
+      <div class="container">
+
+        <div class="brand-story">
+
+          <div class="reveal">
+            <div class="eyebrow">06 / About MONETRA</div>
+            <div class="brand-mark">M.</div>
+          </div>
+
+          <div class="brand-copy reveal" data-delay="2">
+            <p>
+              <strong>MONETRA is an independent financial intelligence
+              concept built around curiosity, research and clarity.</strong>
+            </p>
+
+            <p>
+              Its purpose is to make financial and economic ideas
+              easier to explore — from understanding how companies
+              operate to discovering how broader economic forces
+              influence markets.
+            </p>
+
+            <p>
+              This is a learning-led project, developed as a space
+              for financial research, educational content and
+              interactive data experiences.
+            </p>
+
+            <div class="creator">
+              CREATED & DEVELOPED BY <span>RONAK MAKWANA</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+
+    <section class="contact" id="contact">
+      <div class="container contact-inner">
+
+        <div class="reveal">
+          <div class="eyebrow">07 / Get in touch</div>
+          <h2>Ideas begin<br>with <span>curiosity.</span></h2>
+          <p>
+            Interested in financial research, business, economics
+            or building something meaningful? Connect with the
+            creator of MONETRA.
+          </p>
+
+          <!-- Replace this with your real email -->
+          <a href="mailto:your-email@example.com" class="contact-link">
+            CONTACT THE CREATOR ↗
+          </a>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+
+  <footer>
+    <div class="container footer-inner">
+      <div>© 2026 MONETRA.</div>
+      <div>AN INDEPENDENT FINANCIAL INTELLIGENCE PROJECT.</div>
+      <div>BY <strong>RONAK MAKWANA</strong></div>
+    </div>
+  </footer>
+
+  <script>
+    // Respect reduced-motion preferences
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    // INTRO
+    const intro = document.getElementById("intro");
+
+    function finishIntro() {
+      intro.classList.add("done");
+      document.body.style.overflow = "";
+      startHeroAnimation();
+    }
+
+    document.body.style.overflow = "hidden";
+
+    window.addEventListener("load", () => {
+      setTimeout(finishIntro, reducedMotion ? 0 : 1700);
+    });
+
+    // Hero entrance
+    function startHeroAnimation() {
+      const items = document.querySelectorAll(".hero-copy > *");
+      const visual = document.querySelector(".hero-visual");
+
+      if (!reducedMotion && window.gsap) {
+        gsap.to(items, {
+          opacity: 1,
+          y: 0,
+          duration: 0.85,
+          stagger: 0.13,
+          ease: "power3.out"
+        });
+
+        gsap.to(visual, {
+          opacity: 1,
+          x: 0,
+          duration: 1.1,
+          ease: "power3.out"
+        });
+      } else {
+        items.forEach(item => item.style.opacity = "1");
+        visual.style.opacity = "1";
+      }
+    }
+
+    // Scroll reveal fallback
+    document.documentElement.classList.add("js");
+
+    const revealObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -35px 0px" }
+    );
+
+    document.querySelectorAll(".reveal").forEach(element => {
+      revealObserver.observe(element);
+    });
+
+    // GSAP scroll enhancements
+    if (!reducedMotion && window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+
+      gsap.to(".hero-visual", {
+        y: 45,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "bottom top",
+          scrub: 1
+        }
+      });
+
+      gsap.utils.toArray(".section-head h2").forEach(title => {
+        gsap.from(title, {
+          y: 20,
+          opacity: 0,
+          duration: .9,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: title,
+            start: "top 88%"
+          }
+        });
+      });
+    }
+
+    // Navbar
+    const navbar = document.getElementById("navbar");
+
+    function updateNavbar() {
+      navbar.classList.toggle("scrolled", window.scrollY > 40);
+    }
+
+    window.addEventListener("scroll", updateNavbar, { passive: true });
+    updateNavbar();
+
+    // Mobile menu
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+
+    menuToggle.addEventListener("click", () => {
+      const open = navLinks.classList.toggle("open");
+      menuToggle.textContent = open ? "✕" : "☰";
+      menuToggle.setAttribute("aria-expanded", String(open));
+    });
+
+    document.querySelectorAll(".nav-links a").forEach(link => {
+      link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+        menuToggle.textContent = "☰";
+        menuToggle.setAttribute("aria-expanded", "false");
+      });
+    });
+
+    // Active navigation
+    const sections = document.querySelectorAll("main section[id]");
+    const navItems = document.querySelectorAll(".nav-links a");
+
+    const navObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          navItems.forEach(link => {
+            link.classList.toggle(
+              "active",
+              link.getAttribute("href") === "#" + entry.target.id
+            );
+          });
+        }
+      });
+    }, { rootMargin: "-35% 0px -55% 0px" });
+
+    sections.forEach(section => navObserver.observe(section));
+
+    // Mini charts
+    const miniData = [
+      [8, 10, 9, 13, 11, 15, 14, 19],
+      [12, 10, 13, 12, 15, 14, 17, 18],
+      [7, 9, 8, 12, 14, 13, 16, 20],
+      [15, 13, 14, 12, 15, 16, 17, 18]
+    ];
+
+    miniData.forEach((data, index) => {
+      const canvas = document.getElementById("mini" + (index + 1));
+
+      new Chart(canvas, {
+        type: "line",
+        data: {
+          labels: data.map((_, i) => i),
+          datasets: [{
+            data,
+            borderColor: "#c8f169",
+            borderWidth: 1.5,
+            pointRadius: 0,
+            tension: .4,
+            fill: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { enabled: false }
+          },
+          scales: {
+            x: { display: false },
+            y: { display: false }
+          },
+          animation: {
+            duration: reducedMotion ? 0 : 1400
+          }
+        }
+      });
+    });
+
+    // Main illustrative chart
+    const chartSets = {
+      "1M": [100, 102, 101, 104, 103, 107, 105, 110, 109, 113, 112, 116],
+      "3M": [91, 94, 93, 97, 95, 100, 99, 103, 105, 102, 109, 116],
+      "6M": [82, 85, 87, 84, 91, 94, 93, 99, 102, 105, 109, 116],
+      "1Y": [75, 78, 80, 77, 84, 88, 86, 94, 97, 102, 109, 116]
+    };
+
+    const mainCanvas = document.getElementById("mainChart");
+
+    const mainChart = new Chart(mainCanvas, {
+      type: "line",
+      data: {
+        labels: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"],
+        datasets: [{
+          label: "Illustrative index",
+          data: chartSets["1M"],
+          borderColor: "#c8f169",
+          borderWidth: 2,
+          pointRadius: 0,
+          pointHoverRadius: 5,
+          pointHoverBackgroundColor: "#c8f169",
+          tension: .38,
+          fill: true,
+          backgroundColor: context => {
+            const chart = context.chart;
+            const {ctx, chartArea} = chart;
+            if (!chartArea) return "rgba(200,241,105,.05)";
+            const gradient = ctx.createLinearGradient(
+              0, chartArea.top, 0, chartArea.bottom
+            );
+            gradient.addColorStop(0, "rgba(200,241,105,.20)");
+            gradient.addColorStop(1, "rgba(200,241,105,0)");
+            return gradient;
+          }
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          intersect: false,
+          mode: "index"
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "#151f28",
+            borderColor: "rgba(200,241,105,.35)",
+            borderWidth: 1,
+            titleColor: "#c8f169",
+            bodyColor: "#f1f3ed",
+            padding: 12
+          }
+        },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { color: "#8d9aa4", font: { family: "DM Mono" } },
+            border: { display: false }
+          },
+          y: {
+            grid: { color: "rgba(255,255,255,.06)" },
+            ticks: { color: "#8d9aa4", font: { family: "DM Mono" } },
+            border: { display: false }
+          }
+        },
+        animation: {
+          duration: reducedMotion ? 0 : 1200,
+          easing: "easeOutQuart"
+        }
+      }
+    });
+
+    // Chart period buttons
+    document.querySelectorAll(".chart-tabs button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".chart-tabs button").forEach(item => {
+          item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+
+        const period = button.dataset.period;
+        mainChart.data.datasets[0].data = chartSets[period];
+        mainChart.update();
+      });
+    });
+
+    // Fallback if intro doesn't finish due to unusual loading conditions
+    setTimeout(() => {
+      if (!intro.classList.contains("done")) finishIntro();
+    }, 4500);
+  </script>
+
+</body>
+</html>
