@@ -312,6 +312,103 @@ footer{
   font:10px "DM Mono";
 }
 
+
+/* LIVE MARKET WATCHLIST */
+.watchlist-panel {
+  margin: 35px 0 55px;
+  padding: 27px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.watchlist-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  margin-bottom:20px;
+}
+.watchlist-head h2 {
+  font:500 25px "Space Grotesk";
+}
+.watchlist-actions {
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.watchlist-button {
+  padding:11px 15px;
+  border:1px solid var(--lime);
+  border-radius:4px;
+  background:var(--lime);
+  color:#101720;
+  font:600 10px "DM Mono";
+  cursor:pointer;
+}
+.watchlist-button:disabled {
+  opacity:.55;
+  cursor:wait;
+}
+.watchlist-updated {
+  color:var(--muted);
+  font:9px "DM Mono";
+  margin:0 0 15px;
+}
+.watchlist-table {
+  width:100%;
+  border-collapse:collapse;
+  text-align:left;
+}
+.watchlist-table th {
+  color:var(--muted);
+  font:9px "DM Mono";
+  letter-spacing:1px;
+  padding:13px 12px;
+  border-bottom:1px solid var(--line);
+}
+.watchlist-table td {
+  padding:16px 12px;
+  border-bottom:1px solid var(--line);
+  font:12px "DM Mono";
+}
+.watchlist-table tr:last-child td {border-bottom:0}
+.watch-symbol {
+  font:600 13px "Space Grotesk";
+  color:var(--text);
+}
+.watch-company {
+  display:block;
+  margin-top:5px;
+  color:var(--muted);
+  font:9px "DM Mono";
+}
+.watch-price {font-weight:500}
+.watch-change.up {color:var(--lime)}
+.watch-change.down {color:#ff8585}
+.watch-change.flat {color:var(--muted)}
+.watch-state {
+  color:var(--muted);
+  font:9px "DM Mono";
+}
+.watchlist-note {
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.7;
+  margin-top:16px;
+}
+@media(max-width:650px) {
+  .watchlist-panel {padding:17px}
+  .watchlist-head {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  .watchlist-table th,
+  .watchlist-table td {padding:13px 7px}
+  .watchlist-table th {font-size:8px}
+  .watchlist-table td {font-size:10px}
+  .watch-company {font-size:8px}
+}
+
 /* LIVE STOCK INTELLIGENCE */
 .live-terminal {
   margin: 35px 0 55px;
@@ -485,6 +582,51 @@ footer{
   data. They are not live market quotations, actual index levels or current
   economic statistics. Use the Live Stock Intelligence panel for API quotes.
 </div>
+
+<!-- LIVE MARKET WATCHLIST -->
+<section class="watchlist-panel" id="market-watchlist">
+  <div class="watchlist-head">
+    <div>
+      <div class="eyebrow">MONETRA / TRACKING</div>
+      <h2>Market watchlist.</h2>
+    </div>
+    <div class="watchlist-actions">
+      <button class="watchlist-button" id="refreshWatchlist" type="button">
+        REFRESH ↻
+      </button>
+    </div>
+  </div>
+
+  <p class="watchlist-updated" id="watchlistStatus" role="status" aria-live="polite">
+    READY · Select refresh to retrieve the latest available quotes.
+  </p>
+
+  <div style="overflow-x:auto">
+    <table class="watchlist-table">
+      <thead>
+        <tr>
+          <th>ASSET</th>
+          <th>LAST PRICE</th>
+          <th>CHANGE</th>
+          <th>STATUS</th>
+        </tr>
+      </thead>
+      <tbody id="watchlistBody">
+        <tr><td><span class="watch-symbol">AAPL</span><span class="watch-company">Apple</span></td><td>—</td><td>—</td><td class="watch-state">READY</td></tr>
+        <tr><td><span class="watch-symbol">MSFT</span><span class="watch-company">Microsoft</span></td><td>—</td><td>—</td><td class="watch-state">READY</td></tr>
+        <tr><td><span class="watch-symbol">GOOGL</span><span class="watch-company">Alphabet</span></td><td>—</td><td>—</td><td class="watch-state">READY</td></tr>
+        <tr><td><span class="watch-symbol">TSLA</span><span class="watch-company">Tesla</span></td><td>—</td><td>—</td><td class="watch-state">READY</td></tr>
+        <tr><td><span class="watch-symbol">NVDA</span><span class="watch-company">NVIDIA</span></td><td>—</td><td>—</td><td class="watch-state">READY</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="watchlist-note">
+    Quotes are retrieved from Twelve Data through MONETRA's secure API endpoint.
+    Availability, delay and request limits depend on your data-provider plan.
+    This watchlist is for educational information, not investment advice.
+  </p>
+</section>
 
 <!-- LIVE STOCK INTELLIGENCE -->
 <section class="live-terminal" id="live-intelligence">
