@@ -298,6 +298,33 @@ header {
   line-height:1.8;
 }
 
+
+
+/* DATA TRANSPARENCY */
+.market-data-meta {
+  margin-top:12px;
+  padding-top:10px;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  font:9px/1.7 var(--mono);
+  letter-spacing:.25px;
+  overflow-wrap:anywhere;
+}
+.market-data-meta .meta-status {
+  color:var(--lime);
+}
+.market-data-meta.is-stale .meta-status,
+.market-data-meta.is-error .meta-status {
+  color:var(--red);
+}
+.market-data-meta.is-fresh .meta-status {
+  color:var(--green);
+}
+.market-note strong {
+  color:var(--text);
+  font-weight:600;
+}
+
 /* STATUS */
 
 .status-line {
@@ -535,6 +562,7 @@ header {
         </div>
         <div class="market-value" id="sp500Value">—</div>
         <div class="market-change" id="sp500Change">Awaiting data</div>
+        <div class="market-data-meta" id="sp500Meta">SOURCE STATUS · AWAITING FIRST CHECK</div>
       </article>
 
       <article class="market-card">
@@ -544,6 +572,7 @@ header {
         </div>
         <div class="market-value" id="nasdaqValue">—</div>
         <div class="market-change" id="nasdaqChange">Awaiting data</div>
+        <div class="market-data-meta" id="nasdaqMeta">SOURCE STATUS · AWAITING FIRST CHECK</div>
       </article>
 
       <article class="market-card">
@@ -553,6 +582,7 @@ header {
         </div>
         <div class="market-value" id="niftyValue">—</div>
         <div class="market-change" id="niftyChange">Awaiting data</div>
+        <div class="market-data-meta" id="niftyMeta">SOURCE STATUS · AWAITING FIRST CHECK</div>
       </article>
 
       <article class="market-card">
@@ -562,6 +592,7 @@ header {
         </div>
         <div class="market-value" id="sensexValue">—</div>
         <div class="market-change" id="sensexChange">Awaiting data</div>
+        <div class="market-data-meta" id="sensexMeta">SOURCE STATUS · AWAITING FIRST CHECK</div>
       </article>
 
       <article class="market-card">
@@ -571,6 +602,7 @@ header {
         </div>
         <div class="market-value" id="usdinrValue">—</div>
         <div class="market-change" id="usdinrChange">Awaiting data</div>
+        <div class="market-data-meta" id="usdinrMeta">SOURCE STATUS · AWAITING FIRST CHECK</div>
       </article>
 
       <article class="market-card">
@@ -580,6 +612,7 @@ header {
         </div>
         <div class="market-value" id="eurusdValue">—</div>
         <div class="market-change" id="eurusdChange">Awaiting data</div>
+        <div class="market-data-meta" id="eurusdMeta">SOURCE STATUS · AWAITING FIRST CHECK</div>
       </article>
 
       <article class="market-card">
@@ -589,6 +622,7 @@ header {
         </div>
         <div class="market-value" id="goldValue">—</div>
         <div class="market-change" id="goldChange">Awaiting data</div>
+        <div class="market-data-meta" id="goldMeta">SOURCE STATUS · AWAITING FIRST CHECK</div>
       </article>
 
     </div>
@@ -680,6 +714,8 @@ header {
       </div>
 
       <p class="market-note">
+        Source: Twelve Data via MONETRA API. The checked time records when
+        MONETRA received a response; the provider quote timestamp may differ.
         Quotes are subject to provider availability and possible delays.
         This watchlist is for educational market observation.
       </p>
@@ -979,14 +1015,61 @@ const globalCards = {
 
 let globalMarketLoading = false;
 
+function formatTimestamp(value) {
+  if (value === undefined || value === null || value === "") return "";
+  const numeric = Number(value);
+  const date = new Date(
+    Number.isFinite(numeric) && numeric > 0
+      ? (numeric < 1000000000000 ? numeric * 1000 : numeric)
+      : value
+  );
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleString([], {
+        year: "numeric",
+        month: "short",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+}
+
+function setCardMeta(prefix, status, source, freshness, quoteTime, checkedTime) {
+  const element = $(prefix + "Meta");
+  if (!element) return;
+
+  element.classList.remove("is-fresh", "is-stale", "is-error");
+  if (status === "AVAILABLE") element.classList.add("is-fresh");
+  else if (status === "STALE") element.classList.add("is-stale");
+  else element.classList.add("is-error");
+
+  const quoteLabel = quoteTime
+    ? "PROVIDER DATE: " + quoteTime
+    : "PROVIDER DATE: NOT SUPPLIED";
+  const checkedLabel = checkedTime
+    ? "MONETRA CHECKED: " + checkedTime
+    : "MONETRA CHECKED: NOT AVAILABLE";
+
+  const safe = value => String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+
+  element.innerHTML =
+    '<span class="meta-status">' + safe(status + " · " + freshness) + "</span><br>" +
+    "SOURCE: " + safe(source) + "<br>" +
+    safe(quoteLabel) + "<br>" + safe(checkedLabel);
+}
+
 async function loadGlobalMarkets() {
   if (globalMarketLoading) return;
 
   globalMarketLoading = true;
   const button = $("refreshGlobal");
+  let checkedTime = formatTimestamp(new Date().toISOString());
 
   if (button) button.disabled = true;
-  setText("globalMarketStatus", "UPDATING GLOBAL MARKETS...");
+  setText("globalMarketStatus", "REQUESTING LATEST AVAILABLE DATA...");
 
   try {
     const response = await fetch("/api/global-markets", {
@@ -998,20 +1081,32 @@ async function loadGlobalMarkets() {
     }
 
     const result = await response.json();
+    checkedTime = formatTimestamp(new Date().toISOString());
     const markets = Array.isArray(result)
       ? result
       : result.results || result.markets || result.data || [];
 
     let successful = 0;
+    let failed = 0;
+    const received = new Set();
 
     markets.forEach(item => {
       const id = String(item.id || "").toLowerCase();
       const prefix = globalCards[id];
       if (!prefix) return;
+      received.add(id);
 
       const price = getPrice(item);
       const valueElement = $(prefix + "Value");
       const changeElement = $(prefix + "Change");
+      const isIndex = ["sp500", "nasdaq", "nifty", "sensex"].includes(id);
+      const source = item.source || (isIndex ? "Eulerpool" : "Twelve Data");
+      const freshness = isIndex
+        ? "DAILY CLOSE · NOT INTRADAY"
+        : "LATEST PROVIDER QUOTE · MAY BE DELAYED";
+      const quoteTime = formatTimestamp(
+        item.datetime || item.date || item.timestamp || ""
+      );
 
       if (
         item.status === "ok" &&
@@ -1021,7 +1116,6 @@ async function loadGlobalMarkets() {
         const currency = item.currency || "";
         animatePrice(valueElement, currency, price);
 
-        const date = getMarketDate(item);
         const percent = Number(item.percent_change);
         const change = Number(item.change);
 
@@ -1034,51 +1128,112 @@ async function loadGlobalMarkets() {
 
           setText(
             prefix + "Change",
-            movement + absoluteChange + (date ? " · " + date : "")
+            movement + absoluteChange + (quoteTime ? " · " + quoteTime : "")
           );
           applyMovement(changeElement, percent);
         } else {
           setText(
             prefix + "Change",
-            date ? "Reported date: " + date : "Daily close · Movement not supplied"
+            quoteTime ? "Provider date: " + quoteTime : "Movement not supplied"
           );
           if (changeElement) {
             changeElement.classList.remove("positive", "negative");
           }
         }
 
+        setCardMeta(prefix, "AVAILABLE", source, freshness, quoteTime, checkedTime);
         successful++;
       } else {
-        // Keep the last successful value visible if a later refresh fails.
+        failed++;
+        const hasPreviousValue =
+          valueElement &&
+          valueElement.dataset.currentValue &&
+          Number.isFinite(Number(valueElement.dataset.currentValue));
+
         setText(
           prefix + "Change",
-          item.message || "Latest data unavailable · showing previous value"
+          hasPreviousValue
+            ? "UPDATE FAILED · showing previous successful value"
+            : (item.message || "DATA UNAVAILABLE · no successful quote received")
+        );
+        setCardMeta(
+          prefix,
+          hasPreviousValue ? "STALE" : "UNAVAILABLE",
+          source,
+          hasPreviousValue ? "PREVIOUS VALUE RETAINED" : "NO VALID QUOTE",
+          quoteTime,
+          checkedTime
         );
       }
     });
 
-    const updatedAt = new Date().toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit"
+    // A missing instrument in an otherwise successful response is also visible.
+    Object.keys(globalCards).forEach(id => {
+      if (received.has(id)) return;
+      const prefix = globalCards[id];
+      const valueElement = $(prefix + "Value");
+      const hasPreviousValue =
+        valueElement &&
+        valueElement.dataset.currentValue &&
+        Number.isFinite(Number(valueElement.dataset.currentValue));
+      failed++;
+      setText(
+        prefix + "Change",
+        hasPreviousValue
+          ? "NOT RETURNED · showing previous successful value"
+          : "DATA UNAVAILABLE · instrument not returned"
+      );
+      const isIndex = ["sp500", "nasdaq", "nifty", "sensex"].includes(id);
+      setCardMeta(
+        prefix,
+        hasPreviousValue ? "STALE" : "UNAVAILABLE",
+        isIndex ? "Eulerpool" : "Twelve Data",
+        hasPreviousValue ? "PREVIOUS VALUE RETAINED" : "NO VALID QUOTE",
+        "",
+        checkedTime
+      );
     });
 
+    const completedAt = formatTimestamp(new Date().toISOString());
     setText(
       "globalMarketStatus",
-      "DATA CHECK COMPLETE · " + successful + "/7 AVAILABLE · UPDATED " + updatedAt
+      "CHECK COMPLETE · " + successful + "/7 VALID · " +
+      failed + " UNAVAILABLE/STALE · MONETRA CHECKED " + completedAt
     );
   } catch (error) {
     console.error("Global market error:", error);
+    Object.keys(globalCards).forEach(id => {
+      const prefix = globalCards[id];
+      const valueElement = $(prefix + "Value");
+      const hasPreviousValue =
+        valueElement &&
+        valueElement.dataset.currentValue &&
+        Number.isFinite(Number(valueElement.dataset.currentValue));
+      const isIndex = ["sp500", "nasdaq", "nifty", "sensex"].includes(id);
+      setCardMeta(
+        prefix,
+        hasPreviousValue ? "STALE" : "UNAVAILABLE",
+        isIndex ? "Eulerpool" : "Twelve Data",
+        hasPreviousValue ? "PREVIOUS VALUE RETAINED · REFRESH FAILED" : "API CHECK FAILED",
+        "",
+        checkedTime
+      );
+      setText(
+        prefix + "Change",
+        hasPreviousValue
+          ? "REFRESH FAILED · showing previous successful value"
+          : "DATA UNAVAILABLE · refresh failed"
+      );
+    });
     setText(
       "globalMarketStatus",
-      "UPDATE FAILED · PREVIOUS VALUES, IF ANY, ARE PRESERVED"
+      "UPDATE FAILED · PREVIOUS VALUES, IF ANY, ARE PRESERVED · CHECK " + checkedTime
     );
   } finally {
     globalMarketLoading = false;
     if (button) button.disabled = false;
   }
 }
-
 $("refreshGlobal")?.addEventListener("click", loadGlobalMarkets);
 
 /* WATCHLIST */
@@ -1135,7 +1290,12 @@ async function loadWatchlist() {
       }
 
       setText("change-" + symbol, changeText);
-      setText("status-" + symbol, "Available");
+      setText(
+        "status-" + symbol,
+        "Twelve Data · checked " + new Date().toLocaleTimeString([], {
+          hour: "2-digit", minute: "2-digit", second: "2-digit"
+        }) + (data.datetime ? " · quote " + data.datetime : " · quote date not supplied")
+      );
 
       $("change-" + symbol)?.classList.toggle(
         "positive",
@@ -1149,9 +1309,17 @@ async function loadWatchlist() {
 
     } catch (error) {
       console.error(symbol + " error:", error);
-      setText("watch-" + symbol, "—");
-      setText("change-" + symbol, "—");
-      setText("status-" + symbol, "Unavailable");
+      // Keep a previously displayed quote visible, but label it as stale.
+      const existingPrice = $("watch-" + symbol)?.textContent || "—";
+      const hasPrevious = existingPrice !== "—";
+      if (!hasPrevious) {
+        setText("watch-" + symbol, "—");
+        setText("change-" + symbol, "—");
+      }
+      setText(
+        "status-" + symbol,
+        hasPrevious ? "STALE · refresh failed" : "UNAVAILABLE · Twelve Data"
+      );
     }
   }));
 
