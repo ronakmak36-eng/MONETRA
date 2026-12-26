@@ -259,6 +259,38 @@ header {
   color:var(--red);
 }
 
+/* LIVE MARKET FEEDBACK */
+
+.market-value {
+  font-variant-numeric:tabular-nums;
+  transition:color .25s ease;
+}
+
+.market-change {
+  transition:color .25s ease, opacity .25s ease;
+}
+
+.positive,
+.negative {
+  font-weight:500;
+}
+
+#refreshGlobal:disabled,
+#refreshWatchlist:disabled {
+  opacity:.55;
+  cursor:wait;
+}
+
+#refreshGlobal,
+#refreshWatchlist {
+  transition:opacity .25s ease, transform .25s ease;
+}
+
+#refreshGlobal:not(:disabled):hover,
+#refreshWatchlist:not(:disabled):hover {
+  transform:translateY(-2px);
+}
+
 .market-note {
   margin-top:20px;
   color:var(--muted);
@@ -816,6 +848,64 @@ function setText(id, value) {
   if (element) element.textContent = value;
 }
 
+/* PRICE COUNTING + MOVEMENT HELPERS */
+
+function animatePrice(element, currency, value) {
+  if (!element) return;
+
+  const target = Number(value);
+  if (!Number.isFinite(target)) return;
+
+  const stored = Number(element.dataset.currentValue);
+  const start = Number.isFinite(stored) ? stored : 0;
+  const duration = 650;
+  const started = performance.now();
+
+  function frame(now) {
+    const progress = Math.min((now - started) / duration, 1);
+    const eased = 1 - Math.pow(1 - progress, 3);
+    const current = start + (target - start) * eased;
+
+    element.textContent =
+      (currency ? currency + " " : "") + formatNumber(current);
+
+    if (progress < 1) {
+      requestAnimationFrame(frame);
+    } else {
+      element.dataset.currentValue = String(target);
+    }
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function applyMovement(element, percent) {
+  if (!element) return;
+
+  element.classList.remove("positive", "negative");
+
+  if (!Number.isFinite(percent)) return;
+
+  if (percent > 0) element.classList.add("positive");
+  if (percent < 0) element.classList.add("negative");
+}
+
+function getMarketDate(item) {
+  const value = item?.datetime || item?.date || item?.timestamp || "";
+  if (!value) return "";
+
+  const numeric = Number(value);
+  const date = new Date(
+    Number.isFinite(numeric) && numeric > 0
+      ? (numeric < 1000000000000 ? numeric * 1000 : numeric)
+      : value
+  );
+
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleDateString();
+}
+
 /* MOBILE NAVIGATION */
 
 $("menuToggle")?.addEventListener("click", () => {
@@ -834,14 +924,16 @@ const globalCards = {
   gold: "gold"
 };
 
+let globalMarketLoading = false;
+
 async function loadGlobalMarkets() {
-  const status = $("globalMarketStatus");
+  if (globalMarketLoading) return;
 
-  setText("globalMarketStatus", "REQUESTING MARKET DATA...");
+  globalMarketLoading = true;
+  const button = $("refreshGlobal");
 
-  if ($("refreshGlobal")) {
-    $("refreshGlobal").disabled = true;
-  }
+  if (button) button.disabled = true;
+  setText("globalMarketStatus", "UPDATING GLOBAL MARKETS...");
 
   try {
     const response = await fetch("/api/global-markets", {
@@ -853,20 +945,20 @@ async function loadGlobalMarkets() {
     }
 
     const result = await response.json();
-
     const markets = Array.isArray(result)
-  ? result
-  : result.results || result.markets || result.data || [];
+      ? result
+      : result.results || result.markets || result.data || [];
 
     let successful = 0;
 
     markets.forEach(item => {
       const id = String(item.id || "").toLowerCase();
-
-      if (!globalCards[id]) return;
-
       const prefix = globalCards[id];
+      if (!prefix) return;
+
       const price = getPrice(item);
+      const valueElement = $(prefix + "Value");
+      const changeElement = $(prefix + "Change");
 
       if (
         item.status === "ok" &&
@@ -874,47 +966,63 @@ async function loadGlobalMarkets() {
         Number.isFinite(Number(price))
       ) {
         const currency = item.currency || "";
-        const decimals = id === "nifty" || id === "sensex" ? 2 : 2;
+        animatePrice(valueElement, currency, price);
 
-        setText(
-          prefix + "Value",
-          currency + " " + formatNumber(price, decimals)
-        );
+        const date = getMarketDate(item);
+        const percent = Number(item.percent_change);
+        const change = Number(item.change);
 
-        const date = getDate(item);
-        setText(
-          prefix + "Change",
-          date ? "Reported date: " + date : "Data available"
-        );
+        if (Number.isFinite(percent)) {
+          const arrow = percent > 0 ? "▲ " : percent < 0 ? "▼ " : "";
+          const movement = arrow + formatNumber(Math.abs(percent), 3) + "%";
+          const absoluteChange = Number.isFinite(change)
+            ? " (" + (change > 0 ? "+" : "") + formatNumber(change) + ")"
+            : "";
+
+          setText(
+            prefix + "Change",
+            movement + absoluteChange + (date ? " · " + date : "")
+          );
+          applyMovement(changeElement, percent);
+        } else {
+          setText(
+            prefix + "Change",
+            date ? "Reported date: " + date : "Daily close · Movement not supplied"
+          );
+          if (changeElement) {
+            changeElement.classList.remove("positive", "negative");
+          }
+        }
 
         successful++;
       } else {
-        setText(prefix + "Value", "—");
+        // Keep the last successful value visible if a later refresh fails.
         setText(
           prefix + "Change",
-          item.message || "Data unavailable"
+          item.message || "Latest data unavailable · showing previous value"
         );
       }
     });
 
-    if (status) {
-      status.textContent =
-        "REQUEST COMPLETE · " + successful +
-        " of " + Object.keys(globalCards).length +
-        " indicators available.";
-    }
+    const updatedAt = new Date().toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    });
 
+    setText(
+      "globalMarketStatus",
+      "DATA CHECK COMPLETE · " + successful + "/7 AVAILABLE · UPDATED " + updatedAt
+    );
   } catch (error) {
     console.error("Global market error:", error);
     setText(
       "globalMarketStatus",
-      "Unable to load global market data. Please try again."
+      "UPDATE FAILED · PREVIOUS VALUES, IF ANY, ARE PRESERVED"
     );
-
   } finally {
-    if ($("refreshGlobal")) {
-      $("refreshGlobal").disabled = false;
-    }
+    globalMarketLoading = false;
+    if (button) button.disabled = false;
   }
 }
 
@@ -1175,7 +1283,7 @@ document.querySelectorAll(
   revealObserver.observe(element);
 });
 
-/* INITIAL LOAD */
+/* INITIAL LOAD + AUTOMATIC MARKET REFRESH */
 
 document.addEventListener("DOMContentLoaded", () => {
   loadGlobalMarkets();
@@ -1184,6 +1292,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelector('[data-period="1M"]')
     ?.classList.add("primary");
+
+  // Refresh global data every two minutes. The watchlist stays manual
+  // to avoid unnecessary requests to the quote provider.
+  window.setInterval(() => {
+    if (!document.hidden) loadGlobalMarkets();
+  }, 120000);
 });
 </script>
 
